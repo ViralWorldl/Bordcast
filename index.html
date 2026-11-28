@@ -33,39 +33,9 @@
       min-height: 100vh;
     }
 
-    /* Password Lock Screen */
-    #lockScreen {
-      width: 100%;
-      max-width: 380px;
-      margin: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 24px 20px;
-      text-align: center;
-    }
-    .lock-icon {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: rgba(37, 99, 235, 0.15); color: #3b82f6;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; margin: 0 auto 14px;
-    }
-    .lock-title { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .lock-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
-    .lock-input {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
-      border-radius: 10px; color: #fff; padding: 12px; font-size: 16px;
-      letter-spacing: 6px; text-align: center; outline: none; margin-bottom: 10px;
-    }
-    .lock-input:focus { border-color: var(--primary-blue); }
-    .lock-error {
-      color: var(--red); font-size: 12px; min-height: 18px; margin-bottom: 10px; font-weight: 600;
-    }
-
-    /* Main Admin Container */
     #adminPanel {
       width: 100%; max-width: 480px;
-      display: none; flex-direction: column; gap: 18px;
+      display: flex; flex-direction: column; gap: 18px;
     }
 
     .card {
@@ -196,19 +166,7 @@
 </head>
 <body>
 
-  <!-- ADMIN PASSWORD LOCK -->
-  <div id="lockScreen">
-    <div class="lock-icon">🔒</div>
-    <div class="lock-title">Viral World pro Admin</div>
-    <div class="lock-sub">Enter admin PIN to access bot manual broadcast</div>
-    <input type="password" id="adminPassInput" class="lock-input" maxlength="10" placeholder="••••" autocomplete="off" />
-    <div class="lock-error" id="lockError"></div>
-    <button class="btn-primary" id="unlockBtn">Unlock Panel</button>
-  </div>
-
-  <!-- MAIN ADMIN PANEL -->
   <div id="adminPanel">
-    <!-- MANUAL BROADCAST COMPOSER -->
     <div class="card">
       <div class="header-row">
         <div class="icon-badge">➤</div>
@@ -218,7 +176,6 @@
         </div>
       </div>
 
-      <!-- Bot Start Users Sync Bar -->
       <div class="bot-bar">
         <div class="bot-bar-info">
           <strong>Bot Started Users: <span id="botUserCount">0</span></strong>
@@ -237,7 +194,6 @@
         <button class="upload-btn" id="uploadTriggerBtn" title="Upload to imgbb">⬆</button>
       </div>
 
-      <!-- Button 1 -->
       <div class="sub-box">
         <div class="sub-box-header">
           <div class="sub-box-title">▶ Button 1 (Top - Watch Now)</div>
@@ -252,7 +208,6 @@
         </div>
       </div>
 
-      <!-- Button 2 -->
       <div class="sub-box">
         <div class="sub-box-header">
           <div class="sub-box-title cyan">📢 Button 2 (Bottom - Join Channel)</div>
@@ -271,7 +226,6 @@
       <button class="btn-primary" id="sendBroadcastBtn">➤ Send Bot Broadcast Now</button>
     </div>
 
-    <!-- BROADCAST ANALYTICS & HISTORY -->
     <div class="card analytics-card">
       <div class="analytics-top">
         <div class="header-row" style="margin-bottom:0;">
@@ -326,342 +280,299 @@
     </div>
   </div>
 
-<!-- Firebase SDK v9 Compat -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <script>
-  // ================= CONFIG (Viral World pro - Bot Users Only) =================
   const CONFIG = {
-    ADMIN_PASSWORD: "2255",
     BOT_TOKEN: "9154058005:AAHr3CXo-gz5Sik216hYXoKv6IUgXR41uHc",
     BOT_USERNAME: "NeonOrbitgameBot",
-    MINI_APP_SHORT_NAME: "app",            // BotFather এ সেট করা Mini App শর্ট নেম
-    IMGBB_API_KEY: "YOUR_IMGBB_API_KEY",   // আপনার imgbb API Key দিন
+    MINI_APP_SHORT_NAME: "app",
+    IMGBB_API_KEY: "5817c097f50f4f811a713b49a17c9f3e",
     DEFAULT_CHANNEL_NAME: "📢 Join Official Channel",
     DEFAULT_CHANNEL_LINK: "https://t.me/YourChannelUsername",
-    BOT_USERS_NODE: "bot_users",           // শুধু যারা বট /start করেছে তাদের chatId এখানে থাকবে
+    BOT_USERS_NODE: "bot_users",
     HISTORY_NODE: "broadcast_history"
   };
 
   const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "viral-world-mini-app.firebaseapp.com",
-    databaseURL: "https://viral-world-mini-app-default-rtdb.firebaseio.com",
-    projectId: "viral-world-mini-app"
+    apiKey: "AIzaSyCldZ8WALHata1hcCWrkNvrWau4_ojDzGRk",
+    authDomain: "bordcast-bot.firebaseapp.com",
+    databaseURL: "https://bordcast-bot-default-rtdb.firebaseio.com",
+    projectId: "bordcast-bot"
   };
-  // ============================================================================
 
-  const lockScreen = document.getElementById("lockScreen");
-  const adminPanel = document.getElementById("adminPanel");
-  const adminPassInput = document.getElementById("adminPassInput");
-  const lockError = document.getElementById("lockError");
-  const unlockBtn = document.getElementById("unlockBtn");
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
 
-  function verifyAdminPass() {
-    if (adminPassInput.value.trim() === CONFIG.ADMIN_PASSWORD) {
-      sessionStorage.setItem("vw_admin_unlocked", "1");
-      lockScreen.style.display = "none";
-      adminPanel.style.display = "flex";
-      initAdminApp();
-    } else {
-      lockError.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
-      adminPassInput.value = "";
-      adminPassInput.focus();
-    }
-  }
+  const msgText = document.getElementById("msgText");
+  const bannerUrl = document.getElementById("bannerUrl");
+  const imageFileInput = document.getElementById("imageFileInput");
+  const uploadTriggerBtn = document.getElementById("uploadTriggerBtn");
+  const btn1Name = document.getElementById("btn1Name");
+  const btn1Target = document.getElementById("btn1Target");
+  const btn2Name = document.getElementById("btn2Name");
+  const btn2Link = document.getElementById("btn2Link");
+  const autoFillChannelBtn = document.getElementById("autoFillChannelBtn");
+  const sendBroadcastBtn = document.getElementById("sendBroadcastBtn");
+  const syncStartUsersBtn = document.getElementById("syncStartUsersBtn");
+  const botUserCountEl = document.getElementById("botUserCount");
+  const syncStatusText = document.getElementById("syncStatusText");
 
-  unlockBtn.addEventListener("click", verifyAdminPass);
-  adminPassInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") verifyAdminPass();
+  db.ref(CONFIG.BOT_USERS_NODE).on("value", (snap) => {
+    const data = snap.val() || {};
+    const count = Object.keys(data).filter(k => data[k] && data[k].startedBot === true).length;
+    botUserCountEl.textContent = count;
   });
 
-  if (sessionStorage.getItem("vw_admin_unlocked") === "1") {
-    lockScreen.style.display = "none";
-    adminPanel.style.display = "flex";
-    initAdminApp();
+  syncStartUsersBtn.addEventListener("click", async () => {
+    syncStartUsersBtn.disabled = true;
+    syncStartUsersBtn.textContent = "Syncing...";
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?timeout=0`);
+      const json = await res.json();
+      if (!json.ok) {
+        syncStatusText.textContent = json.description || "getUpdates blocked/failed";
+        return;
+      }
+
+      let addedOrUpdated = 0;
+      const updates = json.result || [];
+
+      for (const upd of updates) {
+        const msg = upd.message || upd.edited_message;
+        if (!msg || !msg.chat || msg.chat.type !== "private") continue;
+
+        const txt = (msg.text || "").trim();
+        const isStartCommand = txt === "/start" || txt.startsWith("/start ");
+        if (!isStartCommand) continue;
+
+        const chatId = String(msg.chat.id);
+        await db.ref(`${CONFIG.BOT_USERS_NODE}/${chatId}`).update({
+          chatId,
+          startedBot: true,
+          username: msg.from?.username || "",
+          firstName: msg.from?.first_name || "",
+          lastStartAt: Date.now()
+        });
+        addedOrUpdated++;
+      }
+
+      syncStatusText.textContent = `Synced ${addedOrUpdated} /start event(s)`;
+    } catch (err) {
+      syncStatusText.textContent = "Sync error: " + err.message;
+    } finally {
+      syncStartUsersBtn.disabled = false;
+      syncStartUsersBtn.textContent = "⟳ Sync /start Users";
+    }
+  });
+
+  autoFillChannelBtn.addEventListener("click", () => {
+    btn2Name.value = CONFIG.DEFAULT_CHANNEL_NAME;
+    btn2Link.value = CONFIG.DEFAULT_CHANNEL_LINK;
+  });
+
+  uploadTriggerBtn.addEventListener("click", () => imageFileInput.click());
+  imageFileInput.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadTriggerBtn.textContent = "⏳";
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${CONFIG.IMGBB_API_KEY}`, {
+        method: "POST",
+        body: formData
+      });
+      const json = await res.json();
+      if (json.success) {
+        bannerUrl.value = json.data.url;
+      } else {
+        alert("imgbb আপলোড ব্যর্থ হয়েছে!");
+      }
+    } catch (err) {
+      alert("আপলোড এরর: " + err.message);
+    } finally {
+      uploadTriggerBtn.textContent = "⬆";
+    }
+  });
+
+  function resolveButton1Url(input) {
+    const val = input.trim();
+    if (!val) return "";
+    if (val.startsWith("http://") || val.startsWith("https://")) return val;
+    return `https://t.me/${CONFIG.BOT_USERNAME}/${CONFIG.MINI_APP_SHORT_NAME}?startapp=${encodeURIComponent(val)}`;
   }
 
-  let appInitialized = false;
-  function initAdminApp() {
-    if (appInitialized) return;
-    appInitialized = true;
+  async function sendToBotUser(chatId, payload) {
+    const keyboard = [];
+    if (payload.btn1Url) keyboard.push([{ text: payload.btn1Name, url: payload.btn1Url }]);
+    if (payload.btn2Url) keyboard.push([{ text: payload.btn2Name, url: payload.btn2Url }]);
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    const msgText = document.getElementById("msgText");
-    const bannerUrl = document.getElementById("bannerUrl");
-    const imageFileInput = document.getElementById("imageFileInput");
-    const uploadTriggerBtn = document.getElementById("uploadTriggerBtn");
-    const btn1Name = document.getElementById("btn1Name");
-    const btn1Target = document.getElementById("btn1Target");
-    const btn2Name = document.getElementById("btn2Name");
-    const btn2Link = document.getElementById("btn2Link");
-    const autoFillChannelBtn = document.getElementById("autoFillChannelBtn");
-    const sendBroadcastBtn = document.getElementById("sendBroadcastBtn");
-    const syncStartUsersBtn = document.getElementById("syncStartUsersBtn");
-    const botUserCountEl = document.getElementById("botUserCount");
-    const syncStatusText = document.getElementById("syncStatusText");
-
-    // Watch bot_users count in real-time
-    db.ref(CONFIG.BOT_USERS_NODE).on("value", (snap) => {
-      const data = snap.val() || {};
-      const count = Object.keys(data).filter(k => data[k] && data[k].startedBot === true).length;
-      botUserCountEl.textContent = count;
-    });
-
-    // Sync users who sent /start to the bot via getUpdates
-    syncStartUsersBtn.addEventListener("click", async () => {
-      syncStartUsersBtn.disabled = true;
-      syncStartUsersBtn.textContent = "Syncing...";
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?timeout=0`);
-        const json = await res.json();
-        if (!json.ok) {
-          syncStatusText.textContent = json.description || "getUpdates blocked/failed";
-          return;
+    const isPhoto = Boolean(payload.banner);
+    const method = isPhoto ? "sendPhoto" : "sendMessage";
+    const body = isPhoto
+      ? {
+          chat_id: chatId,
+          photo: payload.banner,
+          caption: payload.text,
+          parse_mode: "HTML",
+          reply_markup: { inline_keyboard: keyboard }
         }
+      : {
+          chat_id: chatId,
+          text: payload.text,
+          parse_mode: "HTML",
+          reply_markup: { inline_keyboard: keyboard }
+        };
 
-        let addedOrUpdated = 0;
-        const updates = json.result || [];
-
-        for (const upd of updates) {
-          const msg = upd.message || upd.edited_message;
-          if (!msg || !msg.chat || msg.chat.type !== "private") continue;
-
-          const txt = (msg.text || "").trim();
-          const isStartCommand = txt === "/start" || txt.startsWith("/start ");
-          if (!isStartCommand) continue;
-
-          const chatId = String(msg.chat.id);
-          await db.ref(`${CONFIG.BOT_USERS_NODE}/${chatId}`).update({
-            chatId,
-            startedBot: true,
-            username: msg.from?.username || "",
-            firstName: msg.from?.first_name || "",
-            lastStartAt: Date.now()
-          });
-          addedOrUpdated++;
-        }
-
-        syncStatusText.textContent = `Synced ${addedOrUpdated} /start event(s)`;
-      } catch (err) {
-        syncStatusText.textContent = "Sync error: " + err.message;
-      } finally {
-        syncStartUsersBtn.disabled = false;
-        syncStartUsersBtn.textContent = "⟳ Sync /start Users";
-      }
+    const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
     });
+    return res.json();
+  }
 
-    autoFillChannelBtn.addEventListener("click", () => {
-      btn2Name.value = CONFIG.DEFAULT_CHANNEL_NAME;
-      btn2Link.value = CONFIG.DEFAULT_CHANNEL_LINK;
-    });
+  sendBroadcastBtn.addEventListener("click", async () => {
+    const text = msgText.value.trim();
+    const banner = bannerUrl.value.trim();
+    const b1Name = btn1Name.value.trim();
+    const b1Url = resolveButton1Url(btn1Target.value);
+    const b2Name = btn2Name.value.trim();
+    const b2Url = btn2Link.value.trim();
 
-    uploadTriggerBtn.addEventListener("click", () => imageFileInput.click());
-    imageFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      uploadTriggerBtn.textContent = "⏳";
-      try {
-        const formData = new FormData();
-        formData.append("image", file);
-        const res = await fetch(`https://api.imgbb.com/1/upload?key=${CONFIG.IMGBB_API_KEY}`, {
-          method: "POST",
-          body: formData
-        });
-        const json = await res.json();
-        if (json.success) {
-          bannerUrl.value = json.data.url;
-        } else {
-          alert("imgbb আপলোড ব্যর্থ হয়েছে!");
-        }
-      } catch (err) {
-        alert("আপলোড এরর: " + err.message);
-      } finally {
-        uploadTriggerBtn.textContent = "⬆";
-      }
-    });
-
-    function resolveButton1Url(input) {
-      const val = input.trim();
-      if (!val) return "";
-      if (val.startsWith("http://") || val.startsWith("https://")) return val;
-      return `https://t.me/${CONFIG.BOT_USERNAME}/${CONFIG.MINI_APP_SHORT_NAME}?startapp=${encodeURIComponent(val)}`;
+    if (!text && !banner) {
+      alert("মেসেজ টেক্সট অথবা ব্যানার ইমেজ দিন!");
+      return;
     }
 
-    async function sendToBotUser(chatId, payload) {
-      const keyboard = [];
-      if (payload.btn1Url) keyboard.push([{ text: payload.btn1Name, url: payload.btn1Url }]);
-      if (payload.btn2Url) keyboard.push([{ text: payload.btn2Name, url: payload.btn2Url }]);
+    sendBroadcastBtn.disabled = true;
+    sendBroadcastBtn.textContent = "Fetching Bot Users...";
 
-      const isPhoto = Boolean(payload.banner);
-      const method = isPhoto ? "sendPhoto" : "sendMessage";
-      const body = isPhoto
-        ? {
-            chat_id: chatId,
-            photo: payload.banner,
-            caption: payload.text,
-            parse_mode: "HTML",
-            reply_markup: { inline_keyboard: keyboard }
-          }
-        : {
-            chat_id: chatId,
-            text: payload.text,
-            parse_mode: "HTML",
-            reply_markup: { inline_keyboard: keyboard }
-          };
+    const snap = await db.ref(CONFIG.BOT_USERS_NODE).once("value");
+    const usersObj = snap.val() || {};
+    const botChatIds = Object.keys(usersObj).filter(id => usersObj[id] && usersObj[id].startedBot === true);
+    const total = botChatIds.length;
 
-      const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/${method}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      return res.json();
-    }
-
-    sendBroadcastBtn.addEventListener("click", async () => {
-      const text = msgText.value.trim();
-      const banner = bannerUrl.value.trim();
-      const b1Name = btn1Name.value.trim();
-      const b1Url = resolveButton1Url(btn1Target.value);
-      const b2Name = btn2Name.value.trim();
-      const b2Url = btn2Link.value.trim();
-
-      if (!text && !banner) {
-        alert("মেসেজ টেক্সট অথবা ব্যানার ইমেজ দিন!");
-        return;
-      }
-
-      sendBroadcastBtn.disabled = true;
-      sendBroadcastBtn.textContent = "Fetching Bot Users...";
-
-      // Filter strictly to users who have started the bot (startedBot === true)
-      const snap = await db.ref(CONFIG.BOT_USERS_NODE).once("value");
-      const usersObj = snap.val() || {};
-      const botChatIds = Object.keys(usersObj).filter(id => usersObj[id] && usersObj[id].startedBot === true);
-      const total = botChatIds.length;
-
-      if (total === 0) {
-        alert("কোনো বট স্টার্ট করা ইউজার পাওয়া যায়নি! আগে 'Sync /start Users' চাপুন।");
-        sendBroadcastBtn.disabled = false;
-        sendBroadcastBtn.textContent = "➤ Send Bot Broadcast Now";
-        return;
-      }
-
-      const startTime = Date.now();
-      const formattedDate = new Date().toLocaleString("en-US");
-      const jobRef = db.ref(CONFIG.HISTORY_NODE).push();
-
-      let delivered = 0;
-      let failed = 0;
-
-      document.getElementById("activeTime").textContent = formattedDate;
-      const badge = document.getElementById("activeStatusBadge");
-      badge.textContent = "SENDING...";
-      badge.className = "badge-status";
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statDelivered").textContent = "0";
-      document.getElementById("statFailed").textContent = "0";
-      document.getElementById("progressPercent").textContent = "0%";
-      document.getElementById("progressBarFill").style.width = "0%";
-
-      const payload = { text, banner, btn1Name: b1Name, btn1Url: b1Url, btn2Name: b2Name, btn2Url: b2Url };
-
-      await jobRef.set({
-        title: "Admin Manual Broadcast (Bot Users)",
-        timestamp: formattedDate,
-        status: "SENDING...",
-        total,
-        delivered: 0,
-        failed: 0,
-        duration: "0s",
-        payload: { text, banner, b1Name, b1Target: btn1Target.value.trim(), b2Name, b2Url }
-      });
-
-      const BATCH_SIZE = 25;
-      for (let i = 0; i < total; i += BATCH_SIZE) {
-        const batch = botChatIds.slice(i, i + BATCH_SIZE);
-        const results = await Promise.allSettled(batch.map(id => sendToBotUser(id, payload)));
-
-        results.forEach(r => {
-          if (r.status === "fulfilled" && r.value && r.value.ok) delivered++;
-          else failed++;
-        });
-
-        const processed = delivered + failed;
-        const pct = Math.round((processed / total) * 100);
-        const elapsed = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
-
-        document.getElementById("progressPercent").textContent = pct + "%";
-        document.getElementById("progressBarFill").style.width = pct + "%";
-        document.getElementById("statDelivered").textContent = delivered;
-        document.getElementById("statFailed").textContent = failed;
-
-        await jobRef.update({ delivered, failed, duration: elapsed });
-        await new Promise(res => setTimeout(res, 1000));
-      }
-
-      const finalDuration = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
-      badge.textContent = "COMPLETED";
-      badge.className = "badge-status done";
-      await jobRef.update({ status: "COMPLETED", duration: finalDuration });
-
+    if (total === 0) {
+      alert("কোনো বট স্টার্ট করা ইউজার পাওয়া যায়নি! আগে 'Sync /start Users' চাপুন।");
       sendBroadcastBtn.disabled = false;
       sendBroadcastBtn.textContent = "➤ Send Bot Broadcast Now";
-    });
-
-    function loadHistory() {
-      db.ref(CONFIG.HISTORY_NODE).limitToLast(20).on("value", (snap) => {
-        const list = document.getElementById("historyList");
-        list.innerHTML = "";
-        const items = [];
-        snap.forEach(child => items.unshift({ key: child.key, ...child.val() }));
-
-        items.forEach(item => {
-          const div = document.createElement("div");
-          div.className = "history-item";
-          div.innerHTML = `
-            <div>
-              <div class="hist-title">${item.title || "Admin Manual Broadcast"}</div>
-              <div class="hist-meta">${(item.timestamp || "").split(",")[0]} • Duration: ${item.duration || "0s"}</div>
-              <div class="hist-counts">
-                <span class="text-green">${item.delivered || 0} sent</span> / 
-                <span class="text-red">${item.failed || 0} fail</span>
-              </div>
-            </div>
-            <div class="hist-actions">
-              <button class="icon-action btn-edit" title="Load into form" onclick='reuseBroadcast(${JSON.stringify(item.payload || {})})'>📝</button>
-              <button class="icon-action btn-del" title="Delete log" onclick="deleteHistory('${item.key}')">🗑</button>
-            </div>
-          `;
-          list.appendChild(div);
-        });
-      });
+      return;
     }
 
-    window.reuseBroadcast = (p) => {
-      msgText.value = p.text || "";
-      bannerUrl.value = p.banner || "";
-      btn1Name.value = p.b1Name || "🎬 Watch Now 🔞";
-      btn1Target.value = p.b1Target || "";
-      btn2Name.value = p.b2Name || "📢 Join Official Channel";
-      btn2Link.value = p.b2Url || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    const startTime = Date.now();
+    const formattedDate = new Date().toLocaleString("en-US");
+    const jobRef = db.ref(CONFIG.HISTORY_NODE).push();
 
-    window.deleteHistory = (key) => db.ref(`${CONFIG.HISTORY_NODE}/${key}`).remove();
+    let delivered = 0;
+    let failed = 0;
 
-    document.getElementById("clearLogsBtn").addEventListener("click", () => {
-      if (confirm("সব ব্রডকাস্ট হিস্ট্রি মুছে ফেলতে চান?")) {
-        db.ref(CONFIG.HISTORY_NODE).remove();
-      }
+    document.getElementById("activeTime").textContent = formattedDate;
+    const badge = document.getElementById("activeStatusBadge");
+    badge.textContent = "SENDING...";
+    badge.className = "badge-status";
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statDelivered").textContent = "0";
+    document.getElementById("statFailed").textContent = "0";
+    document.getElementById("progressPercent").textContent = "0%";
+    document.getElementById("progressBarFill").style.width = "0%";
+
+    const payload = { text, banner, btn1Name: b1Name, btn1Url: b1Url, btn2Name: b2Name, btn2Url: b2Url };
+
+    await jobRef.set({
+      title: "Admin Manual Broadcast (Bot Users)",
+      timestamp: formattedDate,
+      status: "SENDING...",
+      total,
+      delivered: 0,
+      failed: 0,
+      duration: "0s",
+      payload: { text, banner, b1Name, b1Target: btn1Target.value.trim(), b2Name, b2Url }
     });
 
-    document.getElementById("refreshLogsBtn").addEventListener("click", loadHistory);
-    loadHistory();
+    const BATCH_SIZE = 25;
+    for (let i = 0; i < total; i += BATCH_SIZE) {
+      const batch = botChatIds.slice(i, i + BATCH_SIZE);
+      const results = await Promise.allSettled(batch.map(id => sendToBotUser(id, payload)));
+
+      results.forEach(r => {
+        if (r.status === "fulfilled" && r.value && r.value.ok) delivered++;
+        else failed++;
+      });
+
+      const processed = delivered + failed;
+      const pct = Math.round((processed / total) * 100);
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
+
+      document.getElementById("progressPercent").textContent = pct + "%";
+      document.getElementById("progressBarFill").style.width = pct + "%";
+      document.getElementById("statDelivered").textContent = delivered;
+      document.getElementById("statFailed").textContent = failed;
+
+      await jobRef.update({ delivered, failed, duration: elapsed });
+      await new Promise(res => setTimeout(res, 1000));
+    }
+
+    const finalDuration = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
+    badge.textContent = "COMPLETED";
+    badge.className = "badge-status done";
+    await jobRef.update({ status: "COMPLETED", duration: finalDuration });
+
+    sendBroadcastBtn.disabled = false;
+    sendBroadcastBtn.textContent = "➤ Send Bot Broadcast Now";
+  });
+
+  function loadHistory() {
+    db.ref(CONFIG.HISTORY_NODE).limitToLast(20).on("value", (snap) => {
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      const items = [];
+      snap.forEach(child => items.unshift({ key: child.key, ...child.val() }));
+
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <div class="hist-title">${item.title || "Admin Manual Broadcast"}</div>
+            <div class="hist-meta">${(item.timestamp || "").split(",")[0]} • Duration: ${item.duration || "0s"}</div>
+            <div class="hist-counts">
+              <span class="text-green">${item.delivered || 0} sent</span> / 
+              <span class="text-red">${item.failed || 0} fail</span>
+            </div>
+          </div>
+          <div class="hist-actions">
+            <button class="icon-action btn-edit" title="Load into form" onclick='reuseBroadcast(${JSON.stringify(item.payload || {})})'>📝</button>
+            <button class="icon-action btn-del" title="Delete log" onclick="deleteHistory('${item.key}')">🗑</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    });
   }
+
+  window.reuseBroadcast = (p) => {
+    msgText.value = p.text || "";
+    bannerUrl.value = p.banner || "";
+    btn1Name.value = p.b1Name || "🎬 Watch Now 🔞";
+    btn1Target.value = p.b1Target || "";
+    btn2Name.value = p.b2Name || "📢 Join Official Channel";
+    btn2Link.value = p.b2Url || "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.deleteHistory = (key) => db.ref(`${CONFIG.HISTORY_NODE}/${key}`).remove();
+
+  document.getElementById("clearLogsBtn").addEventListener("click", () => {
+    if (confirm("সব ব্রডকাস্ট হিস্ট্রি মুছে ফেলতে চান?")) {
+      db.ref(CONFIG.HISTORY_NODE).remove();
+    }
+  });
+
+  document.getElementById("refreshLogsBtn").addEventListener("click", loadHistory);
+  loadHistory();
 </script>
 </body>
-  </html>
+</html>
