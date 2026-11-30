@@ -319,106 +319,46 @@
   const botUserCountEl = document.getElementById("botUserCount");
   const syncStatusText = document.getElementById("syncStatusText");
 
-  function extractValidBotChatIds(usersObj) {
-    if (!usersObj || typeof usersObj !== "object") return [];
-    const uniqueIds = new Set();
-
-    Object.entries(usersObj).forEach(([key, val]) => {
-      const cleanKey = String(key).trim();
-      if (/^-?\d{5,15}$/.test(cleanKey)) {
-        if (val === false || (val && val.startedBot === false)) return;
-        uniqueIds.add(cleanKey);
-        return;
-      }
-
-      if (val && typeof val === "object") {
-        const innerId = val.chatId || val.chat_id || val.id || val.userId;
-        if (innerId !== undefined && innerId !== null) {
-          const cleanInner = String(innerId).trim();
-          if (/^-?\d{5,15}$/.test(cleanInner) && val.startedBot !== false) {
-            uniqueIds.add(cleanInner);
-          }
-        }
-      }
-    });
-
-    return Array.from(uniqueIds);
-  }
-
-  let currentBotChatIds = [];
   db.ref(CONFIG.BOT_USERS_NODE).on("value", (snap) => {
-    currentBotChatIds = extractValidBotChatIds(snap.val());
-    botUserCountEl.textContent = currentBotChatIds.length;
+    const data = snap.val() || {};
+    const count = Object.keys(data).filter(k => data[k] && data[k].startedBot === true).length;
+    botUserCountEl.textContent = count;
   });
 
   syncStartUsersBtn.addEventListener("click", async () => {
     syncStartUsersBtn.disabled = true;
     syncStartUsersBtn.textContent = "Syncing...";
     try {
-      let offset = Number(localStorage.getItem("vw_tg_update_offset") || "0");
-      let totalMatchedStarts = 0;
-      let keepFetching = true;
-      let maxUpdateId = offset;
-
-      while (keepFetching) {
-        const url = `https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?offset=${offset}&limit=100&timeout=0`;
-        const res = await fetch(url);
-        const json = await res.json();
-
-        if (!json.ok) {
-          syncStatusText.textContent = json.description || "getUpdates failed";
-          break;
-        }
-
-        const updates = json.result || [];
-        if (updates.length === 0) {
-          keepFetching = false;
-          break;
-        }
-
-        const batchUpdates = {};
-        for (const upd of updates) {
-          if (typeof upd.update_id === "number" && upd.update_id >= maxUpdateId) {
-            maxUpdateId = upd.update_id + 1;
-          }
-
-          const msg = upd.message || upd.edited_message;
-          const chat = upd.message?.chat || upd.edited_message?.chat || upd.my_chat_member?.chat;
-          const from = upd.message?.from || upd.edited_message?.from || upd.my_chat_member?.from;
-
-          if (!chat || (chat.type && chat.type !== "private")) continue;
-
-          const txt = (msg?.text || "").trim();
-          const isStart = txt === "/start" || txt.startsWith("/start ") || upd.my_chat_member?.new_chat_member?.status === "member";
-
-          if (isStart) {
-            const chatId = String(chat.id);
-            batchUpdates[`${chatId}/chatId`] = chatId;
-            batchUpdates[`${chatId}/startedBot`] = true;
-            batchUpdates[`${chatId}/username`] = from?.username || "";
-            batchUpdates[`${chatId}/firstName`] = from?.first_name || "";
-            batchUpdates[`${chatId}/lastStartAt`] = Date.now();
-            totalMatchedStarts++;
-          }
-        }
-
-        if (Object.keys(batchUpdates).length > 0) {
-          await db.ref(CONFIG.BOT_USERS_NODE).update(batchUpdates);
-        }
-
-        offset = maxUpdateId;
-        localStorage.setItem("vw_tg_update_offset", String(offset));
-
-        if (updates.length < 100) {
-          keepFetching = false;
-        }
+      const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?timeout=0`);
+      const json = await res.json();
+      if (!json.ok) {
+        syncStatusText.textContent = json.description || "getUpdates blocked/failed";
+        return;
       }
 
-      const freshSnap = await db.ref(CONFIG.BOT_USERS_NODE).once("value");
-      const finalList = extractValidBotChatIds(freshSnap.val());
-      currentBotChatIds = finalList;
-      botUserCountEl.textContent = finalList.length;
-      syncStatusText.textContent = `Total counted: ${finalList.length} (New /start: ${totalMatchedStarts})`;
+      let addedOrUpdated = 0;
+      const updates = json.result || [];
+
+      for (const upd of updates) {
+        const msg = upd.message || upd.edited_message;
+        if (!msg || !msg.chat || msg.chat.type !== "private") continue;
+
+        const txt = (msg.text || "").trim();
+        const isStartCommand = txt === "/start" || txt.startsWith("/start ");
+        if (!isStartCommand) continue;
+
+        const chatId = String(msg.chat.id);
+        await db.ref(`${CONFIG.BOT_USERS_NODE}/${chatId}`).update({
+          chatId,
+          startedBot: true,
+          username: msg.from?.username || "",
+          firstName: msg.from?.first_name || "",
+          lastStartAt: Date.now()
+        });
+        addedOrUpdated++;
+      }
+
+      syncStatusText.textContent = `Synced ${addedOrUpdated} /start event(s)`;
     } catch (err) {
       syncStatusText.textContent = "Sync error: " + err.message;
     } finally {
@@ -511,7 +451,8 @@
     sendBroadcastBtn.textContent = "Fetching Bot Users...";
 
     const snap = await db.ref(CONFIG.BOT_USERS_NODE).once("value");
-    const botChatIds = extractValidBotChatIds(snap.val());
+    const usersObj = snap.val() || {};
+    const botChatIds = Object.keys(usersObj).filter(id => usersObj[id] && usersObj[id].startedBot === true);
     const total = botChatIds.length;
 
     if (total === 0) {
