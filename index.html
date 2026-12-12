@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viral World pro - Bot Manual Broadcast Admin</title>
+  <title>NeonOrbitgameBot - Auto Broadcast Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -18,6 +18,7 @@
       --primary-blue: #2563eb;
       --primary-blue-hover: #1d4ed8;
       --green: #22c55e;
+      --cyan: #38bdf8;
       --red: #ef4444;
       --amber: #eab308;
     }
@@ -34,8 +35,11 @@
     }
 
     #adminPanel {
-      width: 100%; max-width: 480px;
-      display: flex; flex-direction: column; gap: 18px;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
     .card {
@@ -46,7 +50,7 @@
     }
     .card.analytics-card { border-top: 2px solid var(--border-green); }
 
-    .header-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .header-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
     .icon-badge {
       width: 38px; height: 38px; border-radius: 50%;
       background: rgba(37, 99, 235, 0.15); color: #3b82f6;
@@ -56,20 +60,64 @@
     .header-title { font-size: 16px; font-weight: 700; color: #fff; }
     .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-    .bot-bar {
-      background: var(--bg-subcard); border: 1px solid var(--border-color);
-      border-radius: 12px; padding: 12px; margin-bottom: 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    /* User Counters Box */
+    .user-summary-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
     }
-    .bot-bar-info { font-size: 12px; color: var(--text-muted); }
-    .bot-bar-info strong { color: #fff; font-size: 13px; display: block; margin-bottom: 2px; }
+    .user-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .total-reach-label { font-size: 12px; color: var(--text-muted); }
+    .total-reach-label strong { color: #fff; font-size: 14px; display: block; margin-top: 2px; }
+
     .btn-sync {
-      background: rgba(34, 197, 94, 0.15); color: var(--green);
-      border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 9px;
-      padding: 8px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
       white-space: nowrap;
     }
     .btn-sync:hover { background: rgba(34, 197, 94, 0.25); }
+
+    .user-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .split-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .split-title { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .split-num { font-size: 14px; font-weight: 700; }
+    .split-num.green { color: var(--green); }
+    .split-num.cyan { color: var(--cyan); }
+
+    .sync-meta-bar {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
     .label {
       display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
@@ -82,9 +130,10 @@
       transition: border 0.2s;
     }
     textarea:focus, input[type="text"]:focus { border-color: var(--primary-blue); }
-    textarea { min-height: 95px; resize: vertical; margin-bottom: 16px; }
+    textarea { min-height: 92px; resize: vertical; margin-bottom: 14px; }
+    .input-gap { margin-bottom: 14px; }
 
-    .upload-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .upload-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .upload-btn {
       width: 44px; height: 42px; background: var(--primary-blue); border: none;
       border-radius: 10px; color: #fff; font-size: 18px; cursor: pointer;
@@ -101,9 +150,9 @@
       margin-bottom: 12px;
     }
     .sub-box-title { font-size: 13px; font-weight: 700; color: #a5b4fc; display: flex; align-items: center; gap: 6px; }
-    .sub-box-title.cyan { color: #38bdf8; }
+    .sub-box-title.cyan { color: var(--cyan); }
     .auto-fill-link {
-      font-size: 11px; color: #38bdf8; cursor: pointer; text-align: right; font-weight: 600;
+      font-size: 11px; color: var(--cyan); cursor: pointer; text-align: right; font-weight: 600;
     }
     .field-gap { margin-bottom: 10px; }
 
@@ -172,20 +221,42 @@
         <div class="icon-badge">➤</div>
         <div>
           <div class="header-title">Send Telegram Bot Notification</div>
-          <div class="header-sub">Only users who started @NeonOrbitgameBot</div>
+          <div class="header-sub">@NeonOrbitgameBot & Mini App Auto-Tracked Users</div>
         </div>
       </div>
 
-      <div class="bot-bar">
-        <div class="bot-bar-info">
-          <strong>Bot Started Users: <span id="botUserCount">0</span></strong>
-          <span id="syncStatusText">Syncs /start users from bot</span>
+      <!-- Auto Live Counters: Bot Users + Mini App Users -->
+      <div class="user-summary-box">
+        <div class="user-summary-top">
+          <div class="total-reach-label">
+            Total Reachable Users (Unique)
+            <strong><span id="totalReachableCount">0</span> Users Ready</strong>
+          </div>
+          <button type="button" class="btn-sync" id="syncStartUsersBtn">⟳ Sync Bot</button>
         </div>
-        <button type="button" class="btn-sync" id="syncStartUsersBtn">⟳ Sync /start Users</button>
+
+        <div class="user-split-grid">
+          <div class="split-pill">
+            <span class="split-title">Bot Start Users</span>
+            <span class="split-num green" id="botStartUserCount">0</span>
+          </div>
+          <div class="split-pill">
+            <span class="split-title">Mini App Users</span>
+            <span class="split-num cyan" id="miniAppUserCount">0</span>
+          </div>
+        </div>
+
+        <div class="sync-meta-bar">
+          <span id="syncStatusText">Auto-sync active</span>
+          <span id="liveDbBadge">● Live DB</span>
+        </div>
       </div>
 
       <label class="label">MESSAGE TEXT</label>
       <textarea id="msgText" placeholder="Type notification text here..."></textarea>
+
+      <label class="label">EXTRA / MANUAL CHAT IDS (OPTIONAL)</label>
+      <input type="text" id="manualChatIdsInput" class="input-gap" placeholder="e.g. 123456789, 987654321" />
 
       <label class="label">BANNER IMAGE (UPLOAD OR URL)</label>
       <div class="upload-row">
@@ -223,7 +294,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" id="sendBroadcastBtn">➤ Send Bot Broadcast Now</button>
+      <button class="btn-primary" id="sendBroadcastBtn">➤ Send Broadcast to All Users</button>
     </div>
 
     <div class="card analytics-card">
@@ -232,7 +303,7 @@
           <div class="icon-badge green">📈</div>
           <div>
             <div class="header-title">Broadcast Analytics</div>
-            <div class="header-sub">Milestone Delivery (0%, 25%, 50%, 75%, 100%)</div>
+            <div class="header-sub">Live Delivery & History Logs</div>
           </div>
         </div>
         <button class="refresh-btn" id="refreshLogsBtn">↻ Refresh Logs</button>
@@ -242,14 +313,14 @@
         <div class="status-header">
           <div>
             <div class="hist-title" id="activeTitle">Admin Manual Broadcast</div>
-            <div class="hist-meta" id="activeTime">Ready for bot manual broadcast</div>
+            <div class="hist-meta" id="activeTime">Ready for broadcast</div>
           </div>
           <span class="badge-status" id="activeStatusBadge">IDLE</span>
         </div>
 
         <div class="progress-meta">
           <span style="color:var(--text-muted);font-weight:600;">Progress</span>
-          <span style="color:#38bdf8;font-weight:700;" id="progressPercent">0%</span>
+          <span style="color:var(--cyan);font-weight:700;" id="progressPercent">0%</span>
         </div>
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" id="progressBarFill"></div>
@@ -292,7 +363,9 @@
     DEFAULT_CHANNEL_NAME: "📢 Join Official Channel",
     DEFAULT_CHANNEL_LINK: "https://t.me/YourChannelUsername",
     BOT_USERS_NODE: "bot_users",
-    HISTORY_NODE: "broadcast_history"
+    MINI_APP_USERS_NODE: "mini_app_users",
+    HISTORY_NODE: "broadcast_history",
+    AUTO_SYNC_INTERVAL_MS: 25000
   };
 
   const firebaseConfig = {
@@ -306,6 +379,7 @@
   const db = firebase.database();
 
   const msgText = document.getElementById("msgText");
+  const manualChatIdsInput = document.getElementById("manualChatIdsInput");
   const bannerUrl = document.getElementById("bannerUrl");
   const imageFileInput = document.getElementById("imageFileInput");
   const uploadTriggerBtn = document.getElementById("uploadTriggerBtn");
@@ -316,56 +390,150 @@
   const autoFillChannelBtn = document.getElementById("autoFillChannelBtn");
   const sendBroadcastBtn = document.getElementById("sendBroadcastBtn");
   const syncStartUsersBtn = document.getElementById("syncStartUsersBtn");
-  const botUserCountEl = document.getElementById("botUserCount");
+
+  const botStartUserCountEl = document.getElementById("botStartUserCount");
+  const miniAppUserCountEl = document.getElementById("miniAppUserCount");
+  const totalReachableCountEl = document.getElementById("totalReachableCount");
   const syncStatusText = document.getElementById("syncStatusText");
 
-  db.ref(CONFIG.BOT_USERS_NODE).on("value", (snap) => {
-    const data = snap.val() || {};
-    const count = Object.keys(data).filter(k => data[k] && data[k].startedBot === true).length;
-    botUserCountEl.textContent = count;
-  });
+  let latestBotIds = [];
+  let latestMiniAppIds = [];
+  let isSyncingBot = false;
 
-  syncStartUsersBtn.addEventListener("click", async () => {
-    syncStartUsersBtn.disabled = true;
-    syncStartUsersBtn.textContent = "Syncing...";
-    try {
-      const res = await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?timeout=0`);
-      const json = await res.json();
-      if (!json.ok) {
-        syncStatusText.textContent = json.description || "getUpdates blocked/failed";
+  function extractIdsFromSingleNode(nodeObj, mode) {
+    if (!nodeObj || typeof nodeObj !== "object") return [];
+    const set = new Set();
+
+    Object.entries(nodeObj).forEach(([key, val]) => {
+      const cleanKey = String(key).trim();
+      if (/^-?\d{5,15}$/.test(cleanKey)) {
+        if (val === false) return;
+        if (mode === "bot" && val && val.startedBot === false) return;
+        if (mode === "miniapp" && val && val.openedMiniApp === false) return;
+        set.add(cleanKey);
         return;
       }
 
-      let addedOrUpdated = 0;
-      const updates = json.result || [];
+      if (val && typeof val === "object") {
+        const innerId = val.chatId || val.chat_id || val.id || val.userId;
+        if (innerId !== undefined && innerId !== null) {
+          const cleanInner = String(innerId).trim();
+          if (/^-?\d{5,15}$/.test(cleanInner)) {
+            if (mode === "bot" && val.startedBot === false) return;
+            if (mode === "miniapp" && val.openedMiniApp === false) return;
+            set.add(cleanInner);
+          }
+        }
+      }
+    });
 
-      for (const upd of updates) {
-        const msg = upd.message || upd.edited_message;
-        if (!msg || !msg.chat || msg.chat.type !== "private") continue;
+    return Array.from(set);
+  }
 
-        const txt = (msg.text || "").trim();
-        const isStartCommand = txt === "/start" || txt.startsWith("/start ");
-        if (!isStartCommand) continue;
+  function refreshUserCountersUI() {
+    botStartUserCountEl.textContent = latestBotIds.length;
+    miniAppUserCountEl.textContent = latestMiniAppIds.length;
+    const mergedUnique = new Set([...latestBotIds, ...latestMiniAppIds]);
+    totalReachableCountEl.textContent = mergedUnique.size;
+  }
 
-        const chatId = String(msg.chat.id);
-        await db.ref(`${CONFIG.BOT_USERS_NODE}/${chatId}`).update({
-          chatId,
-          startedBot: true,
-          username: msg.from?.username || "",
-          firstName: msg.from?.first_name || "",
-          lastStartAt: Date.now()
-        });
-        addedOrUpdated++;
+  // Real-time listeners for both Bot Users & Mini App Users
+  db.ref(CONFIG.BOT_USERS_NODE).on("value", (snap) => {
+    latestBotIds = extractIdsFromSingleNode(snap.val(), "bot");
+    refreshUserCountersUI();
+  });
+
+  db.ref(CONFIG.MINI_APP_USERS_NODE).on("value", (snap) => {
+    latestMiniAppIds = extractIdsFromSingleNode(snap.val(), "miniapp");
+    refreshUserCountersUI();
+  });
+
+  async function syncBotStartUpdates(silent = false) {
+    if (isSyncingBot) return;
+    isSyncingBot = true;
+    syncStartUsersBtn.disabled = true;
+    if (!silent) syncStartUsersBtn.textContent = "Syncing...";
+
+    try {
+      let offset = Number(localStorage.getItem("vw_tg_update_offset") || "0");
+      let newStarts = 0;
+      let keepFetching = true;
+      let maxUpdateId = offset;
+
+      while (keepFetching) {
+        const url = `https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/getUpdates?offset=${offset}&limit=100&timeout=0`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (!json.ok) {
+          syncStatusText.textContent = json.description || "Sync paused";
+          break;
+        }
+
+        const updates = json.result || [];
+        if (updates.length === 0) {
+          keepFetching = false;
+          break;
+        }
+
+        const batchUpdates = {};
+        for (const upd of updates) {
+          if (typeof upd.update_id === "number" && upd.update_id >= maxUpdateId) {
+            maxUpdateId = upd.update_id + 1;
+          }
+
+          const msg = upd.message || upd.edited_message;
+          const chat = upd.message?.chat || upd.edited_message?.chat || upd.my_chat_member?.chat;
+          const from = upd.message?.from || upd.edited_message?.from || upd.my_chat_member?.from;
+
+          if (!chat || (chat.type && chat.type !== "private")) continue;
+
+          const txt = (msg?.text || "").trim();
+          const isStart =
+            txt === "/start" ||
+            txt.startsWith("/start ") ||
+            upd.my_chat_member?.new_chat_member?.status === "member";
+
+          if (isStart) {
+            const chatId = String(chat.id);
+            batchUpdates[`${chatId}/chatId`] = chatId;
+            batchUpdates[`${chatId}/startedBot`] = true;
+            batchUpdates[`${chatId}/username`] = from?.username || "";
+            batchUpdates[`${chatId}/firstName`] = from?.first_name || "";
+            batchUpdates[`${chatId}/lastStartAt`] = Date.now();
+            newStarts++;
+          }
+        }
+
+        if (Object.keys(batchUpdates).length > 0) {
+          await db.ref(CONFIG.BOT_USERS_NODE).update(batchUpdates);
+        }
+
+        offset = maxUpdateId;
+        localStorage.setItem("vw_tg_update_offset", String(offset));
+
+        if (updates.length < 100) {
+          keepFetching = false;
+        }
       }
 
-      syncStatusText.textContent = `Synced ${addedOrUpdated} /start event(s)`;
+      syncStatusText.textContent = newStarts > 0
+        ? `Added ${newStarts} new /start user(s)`
+        : "Auto-sync up to date";
     } catch (err) {
-      syncStatusText.textContent = "Sync error: " + err.message;
+      if (!silent) syncStatusText.textContent = "Sync note: " + err.message;
     } finally {
+      isSyncingBot = false;
       syncStartUsersBtn.disabled = false;
-      syncStartUsersBtn.textContent = "⟳ Sync /start Users";
+      syncStartUsersBtn.textContent = "⟳ Sync Bot";
     }
-  });
+  }
+
+  syncStartUsersBtn.addEventListener("click", () => syncBotStartUpdates(false));
+
+  // Auto sync on open + periodic background sync
+  syncBotStartUpdates(true);
+  setInterval(() => syncBotStartUpdates(true), CONFIG.AUTO_SYNC_INTERVAL_MS);
 
   autoFillChannelBtn.addEventListener("click", () => {
     btn2Name.value = CONFIG.DEFAULT_CHANNEL_NAME;
@@ -398,10 +566,14 @@
   });
 
   function resolveButton1Url(input) {
-    const val = input.trim();
+    const val = (input || "").trim();
     if (!val) return "";
     if (val.startsWith("http://") || val.startsWith("https://")) return val;
     return `https://t.me/${CONFIG.BOT_USERNAME}/${CONFIG.MINI_APP_SHORT_NAME}?startapp=${encodeURIComponent(val)}`;
+  }
+
+  function isValidTgUrl(url) {
+    return /^https?:\/\/[^\s]+$/i.test((url || "").trim());
   }
 
   async function sendToBotUser(chatId, payload) {
@@ -437,9 +609,9 @@
   sendBroadcastBtn.addEventListener("click", async () => {
     const text = msgText.value.trim();
     const banner = bannerUrl.value.trim();
-    const b1Name = btn1Name.value.trim();
+    const b1Name = btn1Name.value.trim() || "🎬 Watch Now 🔞";
     const b1Url = resolveButton1Url(btn1Target.value);
-    const b2Name = btn2Name.value.trim();
+    const b2Name = btn2Name.value.trim() || "📢 Join Official Channel";
     const b2Url = btn2Link.value.trim();
 
     if (!text && !banner) {
@@ -447,104 +619,156 @@
       return;
     }
 
-    sendBroadcastBtn.disabled = true;
-    sendBroadcastBtn.textContent = "Fetching Bot Users...";
-
-    const snap = await db.ref(CONFIG.BOT_USERS_NODE).once("value");
-    const usersObj = snap.val() || {};
-    const botChatIds = Object.keys(usersObj).filter(id => usersObj[id] && usersObj[id].startedBot === true);
-    const total = botChatIds.length;
-
-    if (total === 0) {
-      alert("কোনো বট স্টার্ট করা ইউজার পাওয়া যায়নি! আগে 'Sync /start Users' চাপুন।");
-      sendBroadcastBtn.disabled = false;
-      sendBroadcastBtn.textContent = "➤ Send Bot Broadcast Now";
+    if (b1Url && !isValidTgUrl(b1Url)) {
+      alert("Button 1 এর Post ID বা লিংক সঠিক নয়!");
       return;
     }
 
-    const startTime = Date.now();
-    const formattedDate = new Date().toLocaleString("en-US");
-    const jobRef = db.ref(CONFIG.HISTORY_NODE).push();
-
-    let delivered = 0;
-    let failed = 0;
-
-    document.getElementById("activeTime").textContent = formattedDate;
-    const badge = document.getElementById("activeStatusBadge");
-    badge.textContent = "SENDING...";
-    badge.className = "badge-status";
-    document.getElementById("statTotal").textContent = total;
-    document.getElementById("statDelivered").textContent = "0";
-    document.getElementById("statFailed").textContent = "0";
-    document.getElementById("progressPercent").textContent = "0%";
-    document.getElementById("progressBarFill").style.width = "0%";
-
-    const payload = { text, banner, btn1Name: b1Name, btn1Url: b1Url, btn2Name: b2Name, btn2Url: b2Url };
-
-    await jobRef.set({
-      title: "Admin Manual Broadcast (Bot Users)",
-      timestamp: formattedDate,
-      status: "SENDING...",
-      total,
-      delivered: 0,
-      failed: 0,
-      duration: "0s",
-      payload: { text, banner, b1Name, b1Target: btn1Target.value.trim(), b2Name, b2Url }
-    });
-
-    const BATCH_SIZE = 25;
-    for (let i = 0; i < total; i += BATCH_SIZE) {
-      const batch = botChatIds.slice(i, i + BATCH_SIZE);
-      const results = await Promise.allSettled(batch.map(id => sendToBotUser(id, payload)));
-
-      results.forEach(r => {
-        if (r.status === "fulfilled" && r.value && r.value.ok) delivered++;
-        else failed++;
-      });
-
-      const processed = delivered + failed;
-      const pct = Math.round((processed / total) * 100);
-      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
-
-      document.getElementById("progressPercent").textContent = pct + "%";
-      document.getElementById("progressBarFill").style.width = pct + "%";
-      document.getElementById("statDelivered").textContent = delivered;
-      document.getElementById("statFailed").textContent = failed;
-
-      await jobRef.update({ delivered, failed, duration: elapsed });
-      await new Promise(res => setTimeout(res, 1000));
+    if (b2Url && !isValidTgUrl(b2Url)) {
+      alert("Button 2 এর Channel Link সঠিক নয়!");
+      return;
     }
 
-    const finalDuration = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
-    badge.textContent = "COMPLETED";
-    badge.className = "badge-status done";
-    await jobRef.update({ status: "COMPLETED", duration: finalDuration });
+    sendBroadcastBtn.disabled = true;
+    sendBroadcastBtn.textContent = "Preparing Recipients...";
 
-    sendBroadcastBtn.disabled = false;
-    sendBroadcastBtn.textContent = "➤ Send Bot Broadcast Now";
+    try {
+      const [botSnap, miniSnap] = await Promise.all([
+        db.ref(CONFIG.BOT_USERS_NODE).once("value"),
+        db.ref(CONFIG.MINI_APP_USERS_NODE).once("value")
+      ]);
+
+      const botIds = extractIdsFromSingleNode(botSnap.val(), "bot");
+      const miniIds = extractIdsFromSingleNode(miniSnap.val(), "miniapp");
+
+      const manualIds = (manualChatIdsInput.value || "")
+        .split(/[\s,\n]+/)
+        .map(id => id.trim())
+        .filter(id => /^-?\d{5,15}$/.test(id));
+
+      const targetIds = Array.from(new Set([...botIds, ...miniIds, ...manualIds]));
+      const total = targetIds.length;
+
+      if (total === 0) {
+        alert("কোনো ইউজার আইডি পাওয়া যায়নি!");
+        return;
+      }
+
+      const startTime = Date.now();
+      const formattedDate = new Date().toLocaleString("en-US");
+      const jobRef = db.ref(CONFIG.HISTORY_NODE).push();
+
+      let delivered = 0;
+      let failed = 0;
+
+      document.getElementById("activeTime").textContent = formattedDate;
+      const badge = document.getElementById("activeStatusBadge");
+      badge.textContent = "SENDING...";
+      badge.className = "badge-status";
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statDelivered").textContent = "0";
+      document.getElementById("statFailed").textContent = "0";
+      document.getElementById("progressPercent").textContent = "0%";
+      document.getElementById("progressBarFill").style.width = "0%";
+
+      const payload = { text, banner, btn1Name: b1Name, btn1Url: b1Url, btn2Name: b2Name, btn2Url: b2Url };
+
+      await jobRef.set({
+        title: "Auto Broadcast (Bot + Mini App)",
+        timestamp: formattedDate,
+        createdAt: Number(startTime),
+        status: "SENDING...",
+        total: Number(total),
+        delivered: 0,
+        failed: 0,
+        duration: "0s",
+        payload: {
+          text: String(text || ""),
+          banner: String(banner || ""),
+          b1Name: String(b1Name || ""),
+          b1Target: String(btn1Target.value || "").trim(),
+          b2Name: String(b2Name || ""),
+          b2Url: String(b2Url || "").trim()
+        }
+      });
+
+      const BATCH_SIZE = 20;
+      for (let i = 0; i < total; i += BATCH_SIZE) {
+        const batch = targetIds.slice(i, i + BATCH_SIZE);
+        const results = await Promise.allSettled(batch.map(id => sendToBotUser(id, payload)));
+
+        results.forEach(r => {
+          if (r.status === "fulfilled" && r.value && r.value.ok) delivered++;
+          else failed++;
+        });
+
+        const processed = delivered + failed;
+        const pct = Math.round((processed / total) * 100);
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
+
+        document.getElementById("progressPercent").textContent = pct + "%";
+        document.getElementById("progressBarFill").style.width = pct + "%";
+        document.getElementById("statDelivered").textContent = delivered;
+        document.getElementById("statFailed").textContent = failed;
+
+        await jobRef.update({ delivered: Number(delivered), failed: Number(failed), duration: elapsed });
+        await new Promise(res => setTimeout(res, 1000));
+      }
+
+      const finalDuration = ((Date.now() - startTime) / 1000).toFixed(2) + "s";
+      badge.textContent = "COMPLETED";
+      badge.className = "badge-status done";
+      await jobRef.update({ status: "COMPLETED", duration: finalDuration });
+    } catch (err) {
+      alert("ব্রডকাস্ট এরর: " + err.message);
+      document.getElementById("activeStatusBadge").textContent = "ERROR";
+    } finally {
+      sendBroadcastBtn.disabled = false;
+      sendBroadcastBtn.textContent = "➤ Send Broadcast to All Users";
+    }
   });
 
   function loadHistory() {
-    db.ref(CONFIG.HISTORY_NODE).limitToLast(20).on("value", (snap) => {
-      const list = document.getElementById("historyList");
+    const list = document.getElementById("historyList");
+    if (!list) return;
+
+    const historyRef = db.ref(CONFIG.HISTORY_NODE).limitToLast(30);
+    historyRef.off("value");
+    historyRef.on("value", (snap) => {
       list.innerHTML = "";
       const items = [];
-      snap.forEach(child => items.unshift({ key: child.key, ...child.val() }));
+      snap.forEach((child) => {
+        const val = child.val() || {};
+        const parsedTime = Date.parse(val.timestamp || "") || 0;
+        items.push({
+          key: child.key,
+          sortTime: Number(val.createdAt) || parsedTime,
+          ...val
+        });
+      });
 
-      items.forEach(item => {
+      items.sort((a, b) => b.sortTime - a.sortTime);
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="hist-meta">No broadcast history yet.</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
         const div = document.createElement("div");
         div.className = "history-item";
+        const encodedPayload = encodeURIComponent(JSON.stringify(item.payload || {}));
         div.innerHTML = `
           <div>
             <div class="hist-title">${item.title || "Admin Manual Broadcast"}</div>
             <div class="hist-meta">${(item.timestamp || "").split(",")[0]} • Duration: ${item.duration || "0s"}</div>
             <div class="hist-counts">
-              <span class="text-green">${item.delivered || 0} sent</span> / 
+              <span class="text-green">${item.delivered || 0} sent</span> /
               <span class="text-red">${item.failed || 0} fail</span>
             </div>
           </div>
           <div class="hist-actions">
-            <button class="icon-action btn-edit" title="Load into form" onclick='reuseBroadcast(${JSON.stringify(item.payload || {})})'>📝</button>
+            <button class="icon-action btn-edit" title="Load into form" onclick="reuseEncodedBroadcast('${encodedPayload}')">📝</button>
             <button class="icon-action btn-del" title="Delete log" onclick="deleteHistory('${item.key}')">🗑</button>
           </div>
         `;
@@ -553,14 +777,19 @@
     });
   }
 
-  window.reuseBroadcast = (p) => {
-    msgText.value = p.text || "";
-    bannerUrl.value = p.banner || "";
-    btn1Name.value = p.b1Name || "🎬 Watch Now 🔞";
-    btn1Target.value = p.b1Target || "";
-    btn2Name.value = p.b2Name || "📢 Join Official Channel";
-    btn2Link.value = p.b2Url || "";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  window.reuseEncodedBroadcast = (encoded) => {
+    try {
+      const p = JSON.parse(decodeURIComponent(encoded || "{}"));
+      msgText.value = p.text || "";
+      bannerUrl.value = p.banner || "";
+      btn1Name.value = p.b1Name || "🎬 Watch Now 🔞";
+      btn1Target.value = p.b1Target || "";
+      btn2Name.value = p.b2Name || "📢 Join Official Channel";
+      btn2Link.value = p.b2Url || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      console.error("Reuse error:", err);
+    }
   };
 
   window.deleteHistory = (key) => db.ref(`${CONFIG.HISTORY_NODE}/${key}`).remove();
